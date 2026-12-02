@@ -1,0 +1,20 @@
+# Produção: três réplicas, sem dados fictícios e sem faixa de ambiente.
+ambiente: producao
+replicas: 3
+gunicornWorkers: 2
+recursos:
+  requests: { cpu: 100m, memory: 192Mi }
+  limits:   { cpu: "1", memory: 384Mi }
+ingress:
+  host: vetcare.127.0.0.1.nip.io
+seed:
+  modo: minimo
+banco:
+  armazenamento: 2Gi
+pdb:
+  habilitado: true
+  minimoDisponivel: 2
+cota:
+  cpu: "6"
+  memoria: 4Gi
+  pods: "15"

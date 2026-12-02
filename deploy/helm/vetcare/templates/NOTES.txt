@@ -1,0 +1,10 @@
+VetCare publicado no ambiente {{ .Values.ambiente | upper }}
+  Namespace : {{ .Release.Namespace }}
+  Imagem    : {{ .Values.imagem.repositorio }}:{{ .Values.imagem.etiqueta }}
+  Réplicas  : {{ .Values.replicas }}
+{{- if .Values.ingress.habilitado }}
+  Endereço  : http://{{ .Values.ingress.host }}
+{{- end }}
+
+Ver os pods:      kubectl get pods -n {{ .Release.Namespace }}
+Senha do admin:   kubectl get secret {{ include "vetcare.nome" . }}-segredos -n {{ .Release.Namespace }} -o jsonpath="{.data.senha-admin}"  (valor em base64)

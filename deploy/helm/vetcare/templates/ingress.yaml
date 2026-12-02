@@ -1,0 +1,24 @@
+{{- if .Values.ingress.habilitado }}
+# Endereço público do ambiente, atendido pelo controlador de Ingress (Traefik).
+# A sessão do usuário é assinada pela chave do Secret, igual em todas as
+# réplicas; por isso qualquer réplica atende qualquer visitante.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "vetcare.nome" . }}
+  labels:
+    {{- include "vetcare.etiquetas" . | nindent 4 }}
+spec:
+  ingressClassName: {{ .Values.ingress.classe }}
+  rules:
+    - host: {{ .Values.ingress.host }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "vetcare.nome" . }}-app
+                port:
+                  name: http
+{{- end }}

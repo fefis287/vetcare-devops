@@ -1,0 +1,39 @@
+# Ambiente local com Docker Compose: aplicação + PostgreSQL.
+#   docker compose up -d --build
+#   http://localhost:8000
+services:
+  banco:
+    image: postgres:16-alpine
+    container_name: vetcare-banco
+    environment:
+      POSTGRES_DB: vetcare
+      POSTGRES_USER: vetcare
+      POSTGRES_PASSWORD: vetcare-local   # senha só do ambiente local
+    volumes:
+      - dados-banco:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vetcare -d vetcare"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      args:
+        VERSAO: local-compose
+    image: vetcare:local
+    container_name: vetcare-app
+    depends_on:
+      banco:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://vetcare:vetcare-local@banco:5432/vetcare
+      VETCARE_SECRET: segredo-local
+      VETCARE_AMBIENTE: local
+      SEED_NA_INICIALIZACAO: "1"
+    ports:
+      - "8000:8000"
+
+volumes:
+  dados-banco:

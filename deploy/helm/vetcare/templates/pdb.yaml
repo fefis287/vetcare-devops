@@ -1,0 +1,13 @@
+{{- if .Values.pdb.habilitado }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "vetcare.nome" . }}-app
+  labels:
+    {{- include "vetcare.etiquetas" . | nindent 4 }}
+spec:
+  minAvailable: {{ .Values.pdb.minimoDisponivel }}
+  selector:
+    matchLabels:
+      {{- include "vetcare.seletorApp" . | nindent 6 }}
+{{- end }}

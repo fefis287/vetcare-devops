@@ -1,0 +1,6 @@
+# Regras de qualidade verificadas pelo pipeline (estágio "Qualidade e testes")
+line-length = 100
+
+[lint]
+select = ["E", "F", "W"]
+ignore = ["E501"]

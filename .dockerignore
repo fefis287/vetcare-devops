@@ -1,0 +1,16 @@
+# Arquivos que não entram na imagem
+.git
+.github
+.venv
+venv
+__pycache__
+*.pyc
+*.db
+.vscode
+.pytest_cache
+.ruff_cache
+tests
+deploy
+docs
+compose.yaml
+*.md

@@ -1,0 +1,3 @@
+# Scripts de shell precisam de fim de linha LF, senão o contêiner não executa
+*.sh text eol=lf
+*.ps1 text eol=crlf

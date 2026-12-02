@@ -1,0 +1,15 @@
+{{- if .Values.cota.habilitada }}
+# Teto de recursos do namespace: um ambiente não consegue consumir o cluster
+# inteiro e prejudicar os outros.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: {{ include "vetcare.nome" . }}-cota
+  labels:
+    {{- include "vetcare.etiquetas" . | nindent 4 }}
+spec:
+  hard:
+    limits.cpu: {{ .Values.cota.cpu | quote }}
+    limits.memory: {{ .Values.cota.memoria }}
+    pods: {{ .Values.cota.pods | quote }}
+{{- end }}

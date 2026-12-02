@@ -1,0 +1,14 @@
+# Pré-produção: configurada como a produção (réplicas, PDB, seed mínimo),
+# para ser o último ensaio antes da liberação.
+ambiente: preproducao
+replicas: 2
+gunicornWorkers: 2
+ingress:
+  host: pre.vetcare.127.0.0.1.nip.io
+seed:
+  modo: minimo
+pdb:
+  habilitado: true
+cota:
+  cpu: "3"
+  memoria: 3Gi

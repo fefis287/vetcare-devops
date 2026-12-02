@@ -1,0 +1,7 @@
+{# Faixa colorida que deixa claro em qual ambiente a pessoa está.
+   Em produção ela não aparece. #}
+{% if ambiente != "producao" %}
+<div class="faixa-ambiente faixa-{{ ambiente }}">
+  Ambiente de {{ nome_ambiente }} &middot; versão {{ versao }}
+</div>
+{% endif %}

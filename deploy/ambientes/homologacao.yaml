@@ -1,0 +1,11 @@
+# Homologação: validação funcional, com os dados de demonstração.
+ambiente: homologacao
+replicas: 1
+gunicornWorkers: 2
+ingress:
+  host: hml.vetcare.127.0.0.1.nip.io
+seed:
+  modo: demonstracao
+cota:
+  cpu: "3"
+  memoria: 2Gi

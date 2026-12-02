@@ -1,0 +1,47 @@
+# Valores padrão do chart. Cada ambiente sobrescreve só o que precisa,
+# nos arquivos deploy/ambientes/<ambiente>.yaml.
+
+# Nome do ambiente: desenvolvimento, homologacao, preproducao ou producao
+ambiente: desenvolvimento
+
+imagem:
+  repositorio: ghcr.io/SEU-USUARIO/vetcare
+  etiqueta: latest
+  politica: IfNotPresent
+
+replicas: 1
+gunicornWorkers: 2
+
+recursos:
+  requests: { cpu: 50m, memory: 128Mi }
+  limits:   { cpu: 500m, memory: 256Mi }
+
+ingress:
+  habilitado: true
+  classe: traefik
+  host: vetcare.127.0.0.1.nip.io
+
+# demonstracao = dados fictícios do seed.py | minimo = só o administrador
+seed:
+  modo: demonstracao
+
+banco:
+  imagem: postgres:16-alpine
+  nome: vetcare
+  usuario: vetcare
+  armazenamento: 1Gi
+  recursos:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits:   { cpu: 500m, memory: 512Mi }
+
+# Garante um mínimo de réplicas no ar durante manutenções do cluster
+pdb:
+  habilitado: false
+  minimoDisponivel: 1
+
+# Limite de recursos do namespace inteiro (todas as peças do ambiente)
+cota:
+  habilitada: true
+  cpu: "2"
+  memoria: 2Gi
+  pods: "10"

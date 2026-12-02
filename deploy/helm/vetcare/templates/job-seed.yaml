@@ -1,0 +1,37 @@
+# Cria as tabelas e os dados iniciais. Roda como "hook" do Helm, depois que
+# o banco e a aplicação estão prontos, uma única vez por deploy. Se o banco
+# já tiver dados, o seed.py não altera nada.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "vetcare.nome" . }}-seed
+  labels:
+    {{- include "vetcare.etiquetas" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-weight: "0"
+    helm.sh/hook-delete-policy: before-hook-creation
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        {{- include "vetcare.etiquetas" . | nindent 8 }}
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: seed
+          image: "{{ .Values.imagem.repositorio }}:{{ .Values.imagem.etiqueta }}"
+          imagePullPolicy: {{ .Values.imagem.politica }}
+          command: ["python", "seed.py"]
+          env:
+            {{- include "vetcare.variaveis" . | nindent 12 }}
+            - name: SEED_MODO
+              value: {{ .Values.seed.modo | quote }}
+            - name: VETCARE_ADMIN_SENHA
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "vetcare.nome" . }}-segredos
+                  key: senha-admin
+          resources:
+            {{- toYaml .Values.recursos | nindent 12 }}

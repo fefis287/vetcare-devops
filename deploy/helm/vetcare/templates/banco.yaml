@@ -1,0 +1,70 @@
+# Banco PostgreSQL do ambiente: um StatefulSet com disco próprio (PVC)
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "vetcare.nome" . }}-banco
+  labels:
+    {{- include "vetcare.etiquetas" . | nindent 4 }}
+    app.kubernetes.io/component: banco
+spec:
+  clusterIP: None
+  selector:
+    {{- include "vetcare.seletorBanco" . | nindent 4 }}
+  ports:
+    - name: postgres
+      port: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "vetcare.nome" . }}-banco
+  labels:
+    {{- include "vetcare.etiquetas" . | nindent 4 }}
+    app.kubernetes.io/component: banco
+spec:
+  serviceName: {{ include "vetcare.nome" . }}-banco
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "vetcare.seletorBanco" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "vetcare.etiquetas" . | nindent 8 }}
+        app.kubernetes.io/component: banco
+    spec:
+      containers:
+        - name: postgres
+          image: {{ .Values.banco.imagem }}
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: {{ .Values.banco.nome | quote }}
+            - name: POSTGRES_USER
+              value: {{ .Values.banco.usuario | quote }}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "vetcare.nome" . }}-segredos
+                  key: senha-banco
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", {{ .Values.banco.usuario | quote }}, "-d", {{ .Values.banco.nome | quote }}]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            {{- toYaml .Values.banco.recursos | nindent 12 }}
+          volumeMounts:
+            - name: dados
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: dados
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: {{ .Values.banco.armazenamento }}

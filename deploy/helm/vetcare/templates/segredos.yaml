@@ -1,0 +1,27 @@
+{{- /*
+  Senhas do ambiente. Na primeira instalação são sorteadas; nas atualizações
+  seguintes o "lookup" lê o Secret que já existe e reaproveita as mesmas
+  senhas, senão o banco deixaria de aceitar a aplicação a cada deploy.
+  Nenhuma senha fica gravada no repositório.
+*/ -}}
+{{- $nome := printf "%s-segredos" (include "vetcare.nome" .) -}}
+{{- $existente := lookup "v1" "Secret" .Release.Namespace $nome -}}
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ $nome }}
+  labels:
+    {{- include "vetcare.etiquetas" . | nindent 4 }}
+  annotations:
+    helm.sh/resource-policy: keep
+type: Opaque
+data:
+{{- if $existente }}
+  senha-banco: {{ index $existente.data "senha-banco" }}
+  chave-sessao: {{ index $existente.data "chave-sessao" }}
+  senha-admin: {{ index $existente.data "senha-admin" }}
+{{- else }}
+  senha-banco: {{ randAlphaNum 24 | b64enc }}
+  chave-sessao: {{ randAlphaNum 48 | b64enc }}
+  senha-admin: {{ randAlphaNum 16 | b64enc }}
+{{- end }}
